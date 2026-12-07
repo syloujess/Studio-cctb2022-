@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autocsc — Studio CCTB v01.13</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{--bg:#0f172a;--card:#fff;--mut:#64748b;--acc:#0e7490;--acc2:#0891b2;--bd:#e2e8f0;--ok:#059669;--warn:#d97706;--err:#dc2626}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f1f5f9;color:#0f172a}
+header{background:var(--bg);color:#fff;padding:14px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;color:#cbd5e1;font-size:13px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:#164e63;color:#ecfeff;border:1px solid #22d3ee;padding:6px 10px;border-radius:999px;font-weight:700;font-size:12px}
+.btn{border:1px solid var(--bd);background:#fff;padding:9px 13px;border-radius:10px;cursor:pointer;font-weight:600;font-size:13px}
+.btn.primary{background:var(--acc);color:#fff;border-color:var(--acc)} .btn.dark{background:#0f172a;color:#fff} .btn.danger{color:var(--err)} .btn:disabled{opacity:.5}
+.wrap{max-width:1220px;margin:0 auto;padding:16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card h2{margin:0 0 6px;font-size:16px}.card h3{margin:14px 0 8px;font-size:14px}.hint{color:var(--mut);font-size:13px;line-height:1.5}
+label{font-size:12px;font-weight:700;color:#334155;display:block;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;font:inherit;font-size:14px;background:#fff}
+textarea{min-height:120px;resize:vertical}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:0 1 auto}
+.drop{border:2px dashed #94a3b8;border-radius:12px;padding:18px;text-align:center;background:#f8fafc;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid var(--bd);padding:7px;text-align:left}th{background:#f8fafc}
+.post{border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0;background:#f8fafc}.pill{font-size:11px;background:#e0f2fe;padding:3px 7px;border-radius:999px;font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}.modal.open{display:flex}.modal-box{background:#fff;border-radius:16px;max-width:860px;width:100%;max-height:88vh;overflow:auto;padding:18px}
+.editBadge{display:none;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:8px 10px;border-radius:10px;font-weight:700;font-size:13px}.editBadge.on{display:block}
+.sections h4{margin:12px 0 4px;color:var(--acc)} .sections p{white-space:pre-wrap;line-height:1.6;font-size:14px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 14px;border-radius:999px;display:none;z-index:99;font-size:13px}
+@media print{header .no-print,.no-print{display:none!important}body{background:#fff}header{position:static;background:#fff;color:#000;border-bottom:2px solid #000}header p{color:#333}.wrap{max-width:none;padding:0}.card{box-shadow:none;border:none;border-radius:0;page-break-inside:avoid}.grid{grid-template-columns:1fr}.badge{border:1px solid #000;color:#000;background:#fff}button{display:none!important}input,select,textarea{border:none} .print-only{display:block!important}}
+.print-only{display:none}
+.syncTable td:first-child{font-weight:700;width:220px;color:#334155}
+#syncStatus{font-size:12px;padding:5px 10px}
+#updateBanner{display:none;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:10px 12px;border-radius:10px;font-weight:600;font-size:13px;margin-top:10px}
+#updateBanner.on{display:block}
+#syncLog{font-size:12px;color:var(--mut);max-height:150px;overflow:auto}
+#syncLog div{padding:4px 0;border-bottom:1px dashed var(--bd)}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:600;color:#334155;margin:8px 0}
+.chk input{width:auto;margin-top:2px}
+.btn.neuf{background:#f59e0b;border:2px solid #b45309;color:#111827;font-size:15px;padding:12px 18px;border-radius:12px;box-shadow:0 4px 14px rgba(245,158,11,.45);font-weight:800}
+.btn.neuf:hover{background:#fbbf24}
+.neufBanner{background:linear-gradient(135deg,#fffbeb,#fef3c7);border:2px solid #f59e0b;border-radius:16px;padding:16px;margin-bottom:16px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;box-shadow:0 4px 16px rgba(245,158,11,.25)}
+.neufBanner h2{margin:0 0 4px;font-size:18px}.neufBanner p{margin:0;color:#92400e;font-size:13px;line-height:1.5;max-width:720px}
+.pill.neuf{background:#fef3c7;border:1px solid #f59e0b;color:#92400e}
+#neufHint{font-size:13px;font-weight:700;margin-top:6px}
+
+</style></head>
+<body>
+<header>
+<div><h1>🏗️ Autocsc — Studio CCTB</h1><p>Génération de descriptions neutres pour cahier des charges • Import fiche technique → Poste CCTB</p></div>
+<div class="row no-print"><span class="badge" id="versionBadge">CCTB v01.13 (17/03/2026)</span><button class="btn" onclick="openRefModal()">📚 Référentiel CCTB</button><button class="btn neuf" onclick="openNeufModal()">🆕 Poste neuf</button><button class="btn" onclick="document.getElementById('settingsCard').scrollIntoView({behavior:'smooth'})">⚙️ Clé Gemini</button></div>
+</header>
+<div class="wrap">
+<div class="neufBanner no-print"><div><h2>🆕 Poste neuf — code 9</h2><p>Votre poste n'existe pas dans le CCTB ? Créez un <strong>poste neuf</strong> : un nouveau poste dont le <strong>code se termine par 9</strong> (ex. : 41.29, 41.99). Il est ajouté à votre référentiel, l'IA pourra le proposer, et vous pourrez l'enregistrer comme les autres postes.</p></div><button class="btn neuf" onclick="openNeufModal()">🆕 Créer un Poste neuf</button></div>
+<div class="grid">
+<section class="card" id="importCard">
+<h2>1. Fiche technique source</h2><p class="hint">Importez un fichier ou collez le texte. Aucun exemple pré-rempli n'est chargé.</p>
+<div class="drop" id="dropZone" onclick="document.getElementById('fileInput').click()">📄 Cliquez ou déposez un fichier<br><small>.pdf, .txt, .csv, .json</small></div>
+<input type="file" id="fileInput" accept=".pdf,.txt,.csv,.json" style="display:none">
+<label>Texte de la fiche technique</label><textarea id="sourceText" placeholder="Collez ici le texte de la fiche technique du fabricant..."></textarea>
+<div class="row" style="margin-top:10px"><button class="btn" onclick="cleanSource()">🧹 Nettoyer le texte</button><button class="btn" onclick="document.getElementById('sourceText').value=''">Effacer</button><span class="hint" id="charCount">0 caractère</span></div>
+<label>Mode de neutralité</label><select id="neutralityMode"><option value="strict">Strict — sans marque ni référence commerciale</option><option value="equivalent">Équivalent — autorise « ou équivalent »</option></select>
+<label>Titre souhaité (optionnel)</label><input id="wantedTitle" placeholder="Ex. : Châssis en aluminium">
+<div style="margin-top:14px" class="row"><button class="btn primary" id="analyzeBtn" onclick="analyze()">✨ Analyser &amp; générer</button><span class="hint" id="analyzeStatus"></span></div>
+</section>
+
+<section class="card" id="settingsCard">
+<h2>⚙️ Analyse IA — Gemini</h2><p class="hint">Clé stockée uniquement en local via <code>safeStorage</code>. Chaîne de repli : gemini-3.5-flash-lite → gemini-2.5-flash-lite → gemini-2.5-flash en cas de 503/429. Sans clé ou en cas d'échec, analyseur local.</p>
+<label>Clé API Gemini</label><input type="password" id="apiKey" placeholder="AIza...">
+<div class="row" style="margin-top:8px"><button class="btn primary" onclick="saveKey()">Enregistrer la clé</button><button class="btn danger" onclick="clearKey()">Supprimer</button></div>
+<p class="hint" id="keyStatus"></p>
+<hr style="border:none;border-top:1px solid var(--bd);margin:14px 0">
+<h3>Compatibilité</h3><p class="hint">Navigateur web &amp; Android WebView (<code>file:///android_asset/index.html</code>). Données persistées en local, aucun envoi hors appel Gemini explicite lors de l'analyse.</p>
+</section>
+</div>
+<section class="card" id="syncCard">
+<h2>🔄 Mises à jour automatiques &amp; banque de données interne</h2>
+<p class="hint"><strong>Automatique, sans action de votre part :</strong> à chaque ouverture, Autocsc vérifie seul si le référentiel utilisé est bien le dernier disponible. Si une version plus récente est trouvée, elle est téléchargée et <strong>appliquée automatiquement</strong> : le badge de version, les codes et les tomes sont mis à jour, vos postes personnalisés et vos postes enregistrés sont conservés. Aucun fichier à importer, aucun bouton à presser.</p>
+<p class="hint"><strong>Banque de données interne :</strong> le référentiel, vos postes et l'historique des vérifications sont stockés sur l'appareil (IndexedDB, avec copie de secours locale). Hors ligne ou si le flux est inaccessible, l'application continue normalement avec la dernière version interne connue.</p>
+<div class="row"><span class="badge cctbLabel">CCTB v01.13 (17/03/2026)</span><span class="pill" id="syncStatus">Vérification au démarrage…</span></div>
+<div id="updateBanner"><span id="updateBannerText"></span> <button class="btn" style="margin-left:8px" onclick="applyPendingUpdate()">Appliquer maintenant</button></div>
+<table class="syncTable" style="margin-top:12px"><tbody>
+<tr><td>Version utilisée</td><td id="dbCurrentVersion">—</td></tr>
+<tr><td>Dernière version détectée</td><td id="dbRemoteVersion">—</td></tr>
+<tr><td>Dernière vérification</td><td id="dbLastCheck">Jamais</td></tr>
+<tr><td>Résultat</td><td id="dbLastResult">—</td></tr>
+<tr><td>Postes du référentiel interne</td><td id="dbRefCount">—</td></tr>
+<tr><td>Postes enregistrés</td><td id="dbPostCount">—</td></tr>
+<tr><td>Stockage interne estimé</td><td id="dbStorage">—</td></tr>
+</tbody></table>
+<h3>Réglages du flux de mise à jour</h3>
+<p class="hint">Par défaut, l'application interroge automatiquement le fichier <code>cctb-manifest.json</code> situé à côté d'elle (même dossier / mêmes assets que <code>index.html</code>). Publier un nouveau manifeste suffit : toutes les copies de l'application se mettent à jour toutes seules à l'ouverture suivante. Vous pouvez aussi indiquer l'adresse d'un flux hébergé ailleurs. Le site officiel du CCTB reste la référence des versions publiées : <a href="https://www.cctb.be/telechargement/" target="_blank" rel="noopener">cctb.be — Téléchargement</a> (lien de référence uniquement : le site ne peut pas être lu directement par l'application).</p>
+<label>Adresse du flux de mise à jour (optionnel)</label>
+<input id="manifestUrl" placeholder="Vide = cctb-manifest.json à côté de l'application">
+<label class="chk"><input type="checkbox" id="autoCheckToggle" checked> Vérifier automatiquement à chaque ouverture</label>
+<label class="chk"><input type="checkbox" id="autoApplyToggle" checked> Appliquer automatiquement la nouvelle version dès qu'elle est détectée (recommandé)</label>
+<div class="row" style="margin-top:8px"><button class="btn primary" onclick="saveSyncSettings()">Enregistrer les réglages</button><button class="btn" onclick="checkForUpdates({auto:false})">Vérifier maintenant</button></div>
+<h3>Sauvegarde de la banque interne</h3>
+<p class="hint">La sauvegarde sert à transférer ou restaurer vos données (référentiel + postes). Ce n'est <strong>pas</strong> le mécanisme de mise à jour : celle-ci est automatique.</p>
+<div class="row"><button class="btn" onclick="exportBackup()">💾 Exporter une sauvegarde (.json)</button><button class="btn" onclick="document.getElementById('backupInput').click()">♻️ Restaurer une sauvegarde</button><button class="btn" onclick="downloadManifestTemplate()">📄 Modèle de manifeste</button><button class="btn danger" onclick="resetOfficialRef()">Réinitialiser le référentiel officiel intégré</button></div>
+<input type="file" id="backupInput" accept=".json" style="display:none" onchange="if(this.files[0])importBackupFile(this.files[0]);this.value=''">
+<h3>Journal des vérifications automatiques</h3>
+<div id="syncLog"><p class="hint">Aucune vérification pour le moment.</p></div>
+</section>
+
+<section class="card" id="resultCard">
+<div class="editBadge" id="editBadge">✏️ Mode édition — vous modifiez un poste existant</div>
+<h2 style="margin-top:10px">2. Description neutre générée</h2><div class="row" style="margin:8px 0 4px"><button class="btn neuf" onclick="openNeufModal()">🆕 Poste neuf (code 9)</button><span class="hint">Pour un poste qui n'existe pas encore dans le CCTB.</span></div>
+<div class="row">
+<div style="flex:1;min-width:180px"><label>Code poste CCTB</label><input id="fCode" placeholder="Ex. : 41.11"></div>
+<div style="flex:1;min-width:140px"><label>Tome</label><input id="fTome" placeholder="Ex. : Tome 4"></div>
+<div style="flex:2;min-width:200px"><label>Titre du poste</label><input id="fTitle" placeholder="Titre neutre du poste"></div>
+</div>
+<div class="row">
+<div style="flex:1"><label>Unité</label><select id="fUnit"><option>m²</option><option>m³</option><option>m</option><option>pc</option><option>kg</option><option>ens</option><option>h</option></select></div>
+<div style="flex:1"><label>Quantité (métré)</label><input id="fQty" type="number" step="any" value="1"></div>
+<div style="flex:1"><label>Mise en page</label><select id="layoutMode" onchange="renderDescription()"><option value="compact">Compacte</option><option value="sections">6 sections CCTB</option></select></div>
+</div>
+<label>Description</label><textarea id="fDesc" style="min-height:150px" placeholder="La description générée apparaîtra ici. Vous pouvez l'éditer librement."></textarea>
+<div id="descPreview" class="sections" style="margin-top:10px"></div>
+<h3>Caractéristiques techniques (éditable)</h3>
+<table><thead><tr><th>Caractéristique</th><th>Valeur / Exigence</th><th style="width:44px"></th></tr></thead><tbody id="specBody"></tbody></table>
+<button class="btn" style="margin-top:8px" onclick="addSpecRow()">+ Ajouter une ligne</button>
+<div class="row" style="margin-top:16px">
+<button class="btn primary" id="saveBtn" onclick="savePost()">💾 Enregistrer le poste</button>
+<button class="btn" id="updateBtn" style="display:none" onclick="savePost()">Mettre à jour le poste</button>
+<button class="btn" id="cancelEditBtn" style="display:none" onclick="cancelEdit()">Annuler édition</button>
+<button class="btn" onclick="copyResult()">📋 Copier</button>
+<button class="btn" onclick="exportWord()">📝 Word (.doc)</button>
+<button class="btn" onclick="exportMetre()">📊 Métré (.csv)</button>
+<button class="btn dark" onclick="window.print()">🖨️ PDF / Imprimer</button>
+</div><p class="hint print-only">Document généré avec Autocsc — Studio CCTB • <span class="cctbLabel">CCTB v01.13 (17/03/2026)</span></p>
+</section>
+
+<section class="card"><h2>3. Postes enregistrés <span class="pill" id="postsCount">0</span></h2><p class="hint">Référentiel : <strong class="cctbLabel">CCTB v01.13 (17/03/2026)</strong></p><div id="postsList"><p class="hint">Aucun poste enregistré pour le moment.</p></div><div class="row" style="margin-top:10px"><button class="btn" onclick="exportMetre(true)">📊 Exporter tout le métré (.csv)</button><button class="btn" onclick="exportWord(true)">📝 Exporter tout en Word</button></div></section>
+</div>
+
+<div class="modal" id="neufModal"><div class="modal-box">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">🆕 Créer un Poste neuf</h2><span class="pill neuf">Code 9</span></div>
+<p class="hint">Un <strong>poste neuf</strong> sert quand le poste n'existe pas dans le CCTB. Règle : le <strong>code se termine par 9</strong> (ex. : 41.29, 22.19, 61.99). Le poste est ajouté à votre référentiel avec le badge « Poste neuf », il est conservé lors des mises à jour automatiques, et l'IA pourra ensuite le choisir.</p>
+<label>Chapitre / début du code (2 premiers chiffres, optionnel)</label><input id="neufBase" placeholder="Ex. : 41 pour les menuiseries / châssis" oninput="suggestNeufCode(false)">
+<div class="row"><button class="btn" type="button" onclick="suggestNeufCode(true)">💡 Proposer un code en 9 libre</button></div>
+<label>Code du poste neuf *</label><input id="neufCode" placeholder="Ex. : 41.29" oninput="onNeufCodeInput()"><div id="neufHint"></div>
+<label>Tome</label><select id="neufTome"><option>Tome 0</option><option>Tome 1</option><option>Tome 2</option><option>Tome 3</option><option selected>Tome 4</option><option>Tome 5</option><option>Tome 6</option><option>Tome 7</option><option>Tome 8</option><option>Tome 9</option></select>
+<label>Intitulé du poste neuf *</label><input id="neufTitle" placeholder="Ex. : Châssis coulissant sur mesure — poste neuf">
+<label>Description (optionnel, vous pourrez la compléter ensuite)</label><textarea id="neufDesc" placeholder="Décrivez le poste neuf : matériaux, exécution, exigences..."></textarea>
+<div class="row" style="margin-top:14px"><button class="btn neuf" onclick="createNeufPost()">🆕 Créer le poste neuf et l'utiliser</button><button class="btn" onclick="closeNeufModal()">Annuler</button></div>
+<p class="hint">Après création, le poste s'affiche dans « 2. Description neutre générée » : complétez-le si besoin, puis touchez « Enregistrer le poste ».</p>
+</div></div>
+<div class="modal" id="refModal"><div class="modal-box">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">📚 Référentiel CCTB</h2><span class="badge cctbLabel">CCTB v01.13 (17/03/2026)</span></div>
+<p class="hint">Version en cours : <span class="cctbLabel">CCTB v01.13 (17/03/2026)</span>. Mise à jour automatique à l’ouverture (voir la carte « Mises à jour automatiques »). Ajoutez vos postes de référence : l'IA s'appuie sur cette liste (<code>refItems</code>) pour choisir le code et le tome.</p>
+<div class="row"><input id="refCode" placeholder="Code" style="flex:1"><input id="refTome" placeholder="Tome" style="flex:1"><input id="refTitle" placeholder="Intitulé" style="flex:3"></div>
+<button class="btn primary" style="margin-top:8px" onclick="addRef()">+ Ajouter au référentiel</button> <button class="btn neuf" style="margin-top:8px" onclick="closeRefModal();openNeufModal()">🆕 Poste neuf (code 9)</button><p class="hint">Un <strong>poste neuf</strong> est un poste créé par vous parce qu'il n'existe pas dans le référentiel officiel : son code se termine par <strong>9</strong>.</p>
+<div id="refList" style="margin-top:12px"></div>
+<button class="btn" style="margin-top:12px" onclick="closeRefModal()">Fermer</button>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+const CCTB_OFFICIAL_DB={version:"01.13",date:"17/03/2026",label:"CCTB v01.13 (17/03/2026)",items:[
+{code:"41.11",tome:"Tome 4",title:"Menuiseries extérieures — généralités"},
+{code:"41.21",tome:"Tome 4",title:"Châssis de fenêtres et portes-fenêtres"},
+{code:"22.11",tome:"Tome 2",title:"Terrassements généraux"},
+{code:"33.11",tome:"Tome 3",title:"Isolation thermique des parois"},
+{code:"61.11",tome:"Tome 6",title:"Installations électriques — généralités"},
+{code:"71.11",tome:"Tome 7",title:"Revêtements de sol — généralités"}
+]};
+const safeStorage={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){console.warn('safeStorage set failed',e);return false}},remove(k){try{localStorage.removeItem(k)}catch(e){}}};
+let posts=safeStorage.get('autocsc_posts',[]), refItems=safeStorage.get('autocsc_ref',null), editingId=null;
+if(!Array.isArray(refItems)||!refItems.length){refItems=CCTB_OFFICIAL_DB.items.map(r=>({...r,source:'officiel'}));safeStorage.set('autocsc_ref',refItems)}
+function sanitizePdfText(t){if(!t)return'';let s=String(t);s=s.replace(/æ/g,'ae').replace(/Æ/g,'Ae').replace(/œ/g,'oe').replace(/Œ/g,'Oe');s=s.replace(/[•·▪◦∙]/g,'- ');s=s.replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[\u2013\u2014]/g,'-');s=s.replace(/[^\S\n]+/g,' ');s=s.replace(/ *\n */g,'\n');s=s.replace(/\n{3,}/g,'\n\n');s=s.replace(/�/g,'');return s.trim()}
+function toast(m){const el=document.getElementById('toast');el.textContent=m;el.style.display='block';setTimeout(()=>el.style.display='none',2600)}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function cleanSource(){const ta=document.getElementById('sourceText');ta.value=sanitizePdfText(ta.value);updateCount();toast('Texte nettoyé')}
+function updateCount(){document.getElementById('charCount').textContent=document.getElementById('sourceText').value.length+' caractère(s)'}
+document.getElementById('sourceText').addEventListener('input',updateCount);
+function saveKey(){safeStorage.set('autocsc_gemini_key',document.getElementById('apiKey').value.trim());updateKeyStatus();toast('Clé enregistrée en local')}
+function clearKey(){safeStorage.remove('autocsc_gemini_key');document.getElementById('apiKey').value='';updateKeyStatus()}
+function getKey(){return safeStorage.get('autocsc_gemini_key','')||''}
+function updateKeyStatus(){document.getElementById('keyStatus').textContent=getKey()?'✅ Clé Gemini configurée (stockage local uniquement).':'Aucune clé configurée — analyseur local actif.';if(getKey())document.getElementById('apiKey').value=getKey()}
+</script>
+<script>
+// Import fichiers
+const fi=document.getElementById('fileInput'),dz=document.getElementById('dropZone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.style.background='#e0f2fe'});dz.addEventListener('dragleave',()=>dz.style.background='#f8fafc');dz.addEventListener('drop',e=>{e.preventDefault();dz.style.background='#f8fafc';if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0])});
+fi.addEventListener('change',()=>{if(fi.files[0])handleFile(fi.files[0])});
+async function handleFile(f){const n=f.name.toLowerCase();try{
+if(n.endsWith('.pdf')){if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const buf=await f.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:buf}).promise;let txt='';for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i);const c=await p.getTextContent();txt+=c.items.map(x=>x.str).join(' ')+'\n'}document.getElementById('sourceText').value=sanitizePdfText(txt)}else{document.getElementById('sourceText').value=sanitizePdfText(await f.text())}}
+else if(n.endsWith('.json')){const j=JSON.parse(await f.text());document.getElementById('sourceText').value=sanitizePdfText(typeof j==='string'?j:JSON.stringify(j,null,2))}
+else{document.getElementById('sourceText').value=sanitizePdfText(await f.text())}
+updateCount();toast('Fichier importé : '+f.name)}catch(e){toast('Erreur import : '+e.message)}}
+// Analyse locale
+function analyzeLocal(text,mode){const clean=sanitizePdfText(text);const lines=clean.split('\n').map(x=>x.trim()).filter(Boolean);const specs=[];const re=/([A-Za-zÀ-ÿ0-9 \/\(\)\-]{3,40})\s*[:=]\s*([^\n;]{2,80})/g;let m;while((m=re.exec(clean))&&specs.length<12)specs.push({k:m[1].trim(),v:m[2].trim()});if(!specs.length)lines.slice(0,6).forEach((l,i)=>specs.push({k:'Exigence '+(i+1),v:l.slice(0,120)}));
+let best=refItems[0]||{code:'',tome:'',title:''};let bestScore=-1;refItems.forEach(r=>{let sc=0;(r.title||'').toLowerCase().split(/\W+/).forEach(w=>{if(w.length>3&&clean.toLowerCase().includes(w))sc++});if(sc>bestScore){bestScore=sc;best=r}});
+let desc=clean.slice(0,900);if(mode==='strict'){desc=desc.replace(/\b[A-Z][a-zA-Z]{2,}\s?(®|™)\b/g,'')} 
+return{code:best.code||'',tome:best.tome||'',title:document.getElementById('wantedTitle').value.trim()||best.title||'Poste à définir',description:desc,specs}}
+async function callGemini(model,prompt,key){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.2}})});if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}const j=await r.json();return j.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||''}
+async function analyzeWithGemini(text,mode,key){const models=['gemini-3.5-flash-lite','gemini-2.5-flash-lite','gemini-2.5-flash'];const refList=refItems.map(r=>`- ${r.code} | ${r.tome} | ${r.title}`).join('\n');const prompt=`Tu es expert CCTB ${CCTB_OFFICIAL_DB.label}. À partir de la fiche technique ci-dessous, rédige une description neutre ${mode==='strict'?'STRICTE sans marque ni référence commerciale':'avec mention « ou équivalent » si utile'}. Choisis toi-même le code poste et le tome les plus pertinents PARMI ce référentiel :\n${refList}\nRéponds UNIQUEMENT en JSON valide {"code":"","tome":"","title":"","description":"","specs":[{"k":"","v":""}]}.\nFiche :\n${text.slice(0,12000)}`;let lastErr;for(const model of models){try{const out=await callGemini(model,prompt,key);const js=out.substring(out.indexOf('{'),out.lastIndexOf('}')+1);return JSON.parse(js)}catch(e){lastErr=e;if(e.status===503||e.status===429){continue}else{continue}}}throw lastErr||new Error('Gemini indisponible')}
+async function analyze(){const text=sanitizePdfText(document.getElementById('sourceText').value);if(!text){toast('Ajoutez d\'abord une fiche technique');return}const mode=document.getElementById('neutralityMode').value;const btn=document.getElementById('analyzeBtn');btn.disabled=true;document.getElementById('analyzeStatus').textContent='Analyse en cours…';let res;const key=getKey();try{if(key){try{res=await analyzeWithGemini(text,mode,key)}catch(e){console.warn(e);res=analyzeLocal(text,mode);toast('Gemini indisponible — analyseur local utilisé')}}else{res=analyzeLocal(text,mode)}}finally{btn.disabled=false;document.getElementById('analyzeStatus').textContent=''}
+// L'IA choisit code/tome : on ne remplace que si vide (secours uniquement)
+if(!res.code)res.code=(refItems[0]||{}).code||'';if(!res.tome)res.tome=(refItems[0]||{}).tome||'';
+document.getElementById('fCode').value=res.code||'';document.getElementById('fTome').value=res.tome||'';document.getElementById('fTitle').value=res.title||'';let d=res.description||'';if(mode==='equivalent'&&d&&!/équivalent/i.test(d))d+='\n\nMatériel de référence ou équivalent.';document.getElementById('fDesc').value=d;renderSpecs(res.specs||[]);renderDescription();toast('Description générée — '+CCTB_OFFICIAL_DB.label)}
+</script>
+<script>
+// Specs éditables + rendu description
+function addSpecRow(k='',v=''){const tb=document.getElementById('specBody');const tr=document.createElement('tr');tr.innerHTML=`<td><input value="${esc(k)}" class="sk" placeholder="Caractéristique"></td><td><input value="${esc(v)}" class="sv" placeholder="Valeur"></td><td><button class="btn danger" onclick="this.closest('tr').remove()">✕</button></td>`;tb.appendChild(tr)}
+function renderSpecs(specs){document.getElementById('specBody').innerHTML='';(specs.length?specs:[{k:'',v:''}]).forEach(s=>addSpecRow(s.k||s.key||'',s.v||s.value||''))}
+function collectSpecs(){return [...document.querySelectorAll('#specBody tr')].map(tr=>({k:tr.querySelector('.sk').value.trim(),v:tr.querySelector('.sv').value.trim()})).filter(x=>x.k||x.v)}
+function renderDescription(){const mode=document.getElementById('layoutMode').value;const d=document.getElementById('fDesc').value;const pv=document.getElementById('descPreview');if(!d){pv.innerHTML='';return}if(mode==='sections'){const parts=d.split(/\n{2,}/);const titles=['1. Description','2. Matériaux','3. Exécution','4. Contrôles','5. Mesurage','6. Normes & références'];pv.innerHTML=titles.map((t,i)=>`<h4>${t}</h4><p>${esc(parts[i]||parts[0]&&i===0?parts[i]||'':'')||esc(i===0?d:'—')}</p>`).join('')}else{pv.innerHTML=`<p>${esc(d)}</p>`}}
+document.getElementById('fDesc').addEventListener('input',renderDescription);
+// Postes CRUD
+function currentPost(){return{id:editingId||('p'+Date.now()),code:document.getElementById('fCode').value.trim(),tome:document.getElementById('fTome').value.trim(),title:document.getElementById('fTitle').value.trim(),unit:document.getElementById('fUnit').value,qty:parseFloat(document.getElementById('fQty').value)||0,description:document.getElementById('fDesc').value,specs:collectSpecs(),version:CCTB_OFFICIAL_DB.label}}
+function savePost(){const p=currentPost();if(!p.title&&!p.description){toast('Titre ou description requis');return}if(editingId){posts=posts.map(x=>x.id===editingId?p:x);toast('Poste mis à jour')}else{posts.push(p);toast('Poste enregistré')}safeStorage.set('autocsc_posts',posts);try{persistAll()}catch(e){}cancelEdit();renderPosts()}
+function editPost(id){const p=posts.find(x=>x.id===id);if(!p)return;editingId=id;document.getElementById('fCode').value=p.code;document.getElementById('fTome').value=p.tome;document.getElementById('fTitle').value=p.title;document.getElementById('fUnit').value=p.unit;document.getElementById('fQty').value=p.qty;document.getElementById('fDesc').value=p.description;renderSpecs(p.specs||[]);document.getElementById('editBadge').classList.add('on');document.getElementById('saveBtn').style.display='none';document.getElementById('updateBtn').style.display='';document.getElementById('cancelEditBtn').style.display='';renderDescription();window.scrollTo({top:document.getElementById('resultCard').offsetTop-80,behavior:'smooth'})}
+function cancelEdit(){editingId=null;document.getElementById('editBadge').classList.remove('on');document.getElementById('saveBtn').style.display='';document.getElementById('updateBtn').style.display='none';document.getElementById('cancelEditBtn').style.display='none'}
+function deletePost(id){posts=posts.filter(x=>x.id!==id);safeStorage.set('autocsc_posts',posts);try{persistAll()}catch(e){}renderPosts()}
+function renderPosts(){document.getElementById('postsCount').textContent=posts.length;const el=document.getElementById('postsList');if(!posts.length){el.innerHTML='<p class="hint">Aucun poste enregistré pour le moment.</p>';return}el.innerHTML=posts.map(p=>`<div class="post"><strong>${esc(p.code)} — ${esc(p.title)}</strong> <span class="pill">${esc(p.tome)}</span> <span class="pill">${esc(p.version||CCTB_OFFICIAL_DB.label)}</span>${/9\s*$/.test(String(p.code||''))?' <span class="pill neuf">🆕 Poste neuf</span>':''}<p class="hint">${esc((p.description||'').slice(0,220))}…<br>${p.qty} ${esc(p.unit)} • ${ (p.specs||[]).length } caractéristique(s)</p><div class="row"><button class="btn" onclick="editPost('${p.id}')">Modifier</button><button class="btn danger" onclick="deletePost('${p.id}')">Supprimer</button></div></div>`).join('')}
+// Référentiel
+function openRefModal(){document.getElementById('refModal').classList.add('open');renderRef()}
+function closeRefModal(){document.getElementById('refModal').classList.remove('open')}
+function addRef(){const c=document.getElementById('refCode').value.trim(),t=document.getElementById('refTome').value.trim(),ti=document.getElementById('refTitle').value.trim();if(!ti)return;refItems.push({code:c,tome:t,title:ti,source:'perso'});safeStorage.set('autocsc_ref',refItems);try{persistAll()}catch(e){}renderRef();toast('Ajouté au référentiel')}
+function delRef(i){refItems.splice(i,1);safeStorage.set('autocsc_ref',refItems);try{persistAll()}catch(e){}renderRef()}
+
+// ===== Poste neuf (code 9) =====
+function openNeufModal(){const f=document.getElementById('fCode').value.trim();const base=(f.match(/^\s*(\d{2})/)||[])[1]||'';if(base)document.getElementById('neufBase').value=base;if(!document.getElementById('neufCode').value.trim())suggestNeufCode(true);onNeufCodeInput();document.getElementById('neufModal').classList.add('open');setTimeout(()=>{const t=document.getElementById('neufTitle');if(t)t.focus()},80)}
+function closeNeufModal(){document.getElementById('neufModal').classList.remove('open')}
+function neufTomeForBase(base){const d=String(base||'').charAt(0);return d?('Tome '+d):'Tome 4'}
+function suggestNeufCode(force){const base=(document.getElementById('neufBase').value.trim().match(/^(\d{2})/)||[])[1]||(document.getElementById('neufCode').value.trim().match(/^(\d{2})/)||[])[1]||'41';const used=new Set((refItems||[]).map(r=>String(r.code||'').trim()));const suffixes=['19','29','39','49','59','69','79','89','99','09'];let cand='';for(const suf of suffixes){const c=base+'.'+suf;if(!used.has(c)){cand=c;break}}if(!cand)cand=base+'.99';const cur=document.getElementById('neufCode').value.trim();if(force||!cur||!/9\s*$/.test(cur))document.getElementById('neufCode').value=cand;document.getElementById('neufTome').value=neufTomeForBase(base);onNeufCodeInput();return cand}
+function onNeufCodeInput(){const el=document.getElementById('neufCode');const h=document.getElementById('neufHint');if(!el||!h)return;const c=el.value.trim();if(!c){h.textContent='';return}if(/9\s*$/.test(c)){h.textContent='✅ Code valide : il se termine par 9.';h.style.color='#059669'}else{h.textContent='⚠️ Un poste neuf doit se terminer par 9 — utilisez « Proposer un code en 9 libre ».';h.style.color='#d97706'}const b=(c.match(/^(\d{2})/)||[])[1];if(b)document.getElementById('neufTome').value=neufTomeForBase(b)}
+function createNeufPost(){let code=document.getElementById('neufCode').value.trim();const tome=document.getElementById('neufTome').value;const title=document.getElementById('neufTitle').value.trim();const desc=document.getElementById('neufDesc').value.trim();if(!title){toast('Donnez un intitulé au poste neuf');document.getElementById('neufTitle').focus();return}if(!code){code=suggestNeufCode(true)}if(!/9\s*$/.test(code)){const fixed=code.replace(/(\d)\s*$/,'9');if(!confirm('Le code « '+code+' » ne se termine pas par 9.\nLe corriger en « '+fixed+' » pour en faire un poste neuf ?'))return;code=fixed;document.getElementById('neufCode').value=code}const exists=(refItems||[]).find(r=>String(r.code).trim()===code&&String(r.title).trim()===title);if(!exists){refItems.push({code:code,tome:tome,title:title,source:'neuf'});safeStorage.set('autocsc_ref',refItems);try{persistAll()}catch(e){}}cancelEdit();document.getElementById('fCode').value=code;document.getElementById('fTome').value=tome;document.getElementById('fTitle').value=title;if(desc)document.getElementById('fDesc').value=desc;renderDescription();closeNeufModal();if(document.getElementById('refModal').classList.contains('open'))renderRef();toast('🆕 Poste neuf créé : '+code+' — '+title);window.scrollTo({top:document.getElementById('resultCard').offsetTop-80,behavior:'smooth'})}
+
+function renderRef(){document.getElementById('refList').innerHTML=refItems.map((r,i)=>`<div class="post"><strong>${esc(r.code)}</strong> — ${esc(r.title)} <span class="pill">${esc(r.tome)}</span> <span class="pill ${r.source==='neuf'?'neuf':''}">${r.source==='neuf'?'🆕 Poste neuf':(r.source==='perso'?'Personnalisé':'Officiel')}</span> <button class="btn danger" onclick="delRef(${i})">Supprimer</button></div>`).join('')||'<p class="hint">Référentiel vide.</p>'}
+</script>
+<script>
+// Exports
+function postText(p){return `${p.code} — ${p.title}\n${p.tome} • ${CCTB_OFFICIAL_DB.label}\nUnité : ${p.unit} • Quantité : ${p.qty}\n\n${p.description}\n\nCaractéristiques :\n${(p.specs||[]).map(s=>`- ${s.k} : ${s.v}`).join('\n')}`}
+function copyResult(){const p=currentPost();navigator.clipboard?.writeText(postText(p)).then(()=>toast('Copié dans le presse-papiers'))}
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function exportWord(all){const list=all?posts:[currentPost()];const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Autocsc</title></head><body><h1>Autocsc — Studio CCTB</h1><p><strong>${CCTB_OFFICIAL_DB.label}</strong></p>${list.map(p=>`<h2>${esc(p.code)} — ${esc(p.title)}</h2><p><em>${esc(p.tome)} • ${CCTB_OFFICIAL_DB.label}</em></p><p>${esc(p.description).replace(/\n/g,'<br>')}</p><table border="1" cellspacing="0" cellpadding="4">${(p.specs||[]).map(s=>`<tr><td>${esc(s.k)}</td><td>${esc(s.v)}</td></tr>`).join('')}</table>`).join('<hr>')}</body></html>`;download('autocsc-cctb.doc',html,'application/msword')}
+function exportMetre(all){const list=all?posts:[currentPost()];const csv='Code;Tome;Titre;Unité;Quantité;Version\n'+list.map(p=>[p.code,p.tome,`"${(p.title||'').replace(/"/g,'""')}"`,p.unit,p.qty,CCTB_OFFICIAL_DB.label].join(';')).join('\n');download('metre-cctb.csv','\ufeff'+csv,'text/csv;charset=utf-8')}
+// Init
+updateKeyStatus();renderPosts();renderSpecs([]);updateCount();
+document.getElementById('versionBadge').textContent=CCTB_OFFICIAL_DB.label;
+</script>
+<script>
+// ===== Banque de données interne (IndexedDB) + mises à jour 100 % automatiques =====
+// À l'ouverture : vérification automatique -> si version plus récente, application automatique.
+// Aucune action utilisateur requise. Hors ligne : la banque interne prend le relais.
+const BUILTIN_SNAPSHOT=JSON.parse(JSON.stringify(CCTB_OFFICIAL_DB));
+let syncMeta=safeStorage.get('autocsc_meta',null);
+if(!syncMeta||typeof syncMeta!=='object')syncMeta={lastCheck:null,lastResult:'Jamais vérifié',lastRemoteVersion:null,lastRemoteDate:null,autoCheck:true,autoApply:true,sourceUrl:'',journal:[]};
+if(!Array.isArray(syncMeta.journal))syncMeta.journal=[];
+let savedVersion=safeStorage.get('autocsc_version',null);
+function applyVersionMeta(v){if(v&&v.version){CCTB_OFFICIAL_DB.version=String(v.version);if(v.date)CCTB_OFFICIAL_DB.date=String(v.date);CCTB_OFFICIAL_DB.label=v.label||('CCTB v'+v.version+(v.date?' ('+v.date+')':''))}}
+applyVersionMeta(savedVersion);
+let pendingManifest=null,checkingUpdate=false,idbDb=null;
+function compareVersions(a,b){const pa=String(a||'0').split('.').map(x=>parseInt(x,10)||0),pb=String(b||'0').split('.').map(x=>parseInt(x,10)||0);for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d>0?1:-1}return 0}
+function refreshVersionUI(){document.querySelectorAll('.cctbLabel').forEach(e=>e.textContent=CCTB_OFFICIAL_DB.label);const vb=document.getElementById('versionBadge');if(vb)vb.textContent=CCTB_OFFICIAL_DB.label;const cv=document.getElementById('dbCurrentVersion');if(cv)cv.textContent=CCTB_OFFICIAL_DB.label}
+function setSyncStatus(t,kind){const el=document.getElementById('syncStatus');if(!el)return;el.textContent=t;const colors={ok:'#dcfce7',warn:'#fef3c7',off:'#fee2e2',wait:'#e0f2fe'};el.style.background=colors[kind]||'#e0f2fe'}
+function fmtDate(iso){if(!iso)return'Jamais';try{return new Date(iso).toLocaleString('fr-BE')}catch(e){return iso}}
+function renderSyncLog(){const el=document.getElementById('syncLog');if(!el)return;if(!syncMeta.journal.length){el.innerHTML='<p class="hint">Aucune vérification pour le moment.</p>';return}el.innerHTML=syncMeta.journal.map(j=>`<div>${esc(fmtDate(j.at))} — ${esc(j.msg)}</div>`).join('')}
+function logSync(msg){syncMeta.journal.unshift({at:new Date().toISOString(),msg});syncMeta.journal=syncMeta.journal.slice(0,20);renderSyncLog()}
+function renderSyncStats(){const rc=document.getElementById('dbRefCount');if(rc)rc.textContent=String((refItems||[]).length);const pc=document.getElementById('dbPostCount');if(pc)pc.textContent=String((posts||[]).length);const lc=document.getElementById('dbLastCheck');if(lc)lc.textContent=fmtDate(syncMeta.lastCheck);const lr=document.getElementById('dbLastResult');if(lr)lr.textContent=syncMeta.lastResult||'—';const rv=document.getElementById('dbRemoteVersion');if(rv)rv.textContent=syncMeta.lastRemoteVersion?('CCTB v'+syncMeta.lastRemoteVersion+(syncMeta.lastRemoteDate?' ('+syncMeta.lastRemoteDate+')':'')):'—';refreshVersionUI();if(navigator.storage&&navigator.storage.estimate){navigator.storage.estimate().then(e=>{const s=document.getElementById('dbStorage');if(s)s.textContent=e&&e.usage?Math.max(1,Math.round(e.usage/1024))+' Ko utilisés (IndexedDB + stockage local)':'Banque interne active (IndexedDB / stockage local)'}).catch(()=>{})}}
+function renderSync(){const u=document.getElementById('manifestUrl');if(u)u.value=syncMeta.sourceUrl||'';const c=document.getElementById('autoCheckToggle');if(c)c.checked=syncMeta.autoCheck!==false;const a=document.getElementById('autoApplyToggle');if(a)a.checked=syncMeta.autoApply!==false;renderSyncStats();renderSyncLog()}
+// --- IndexedDB : banque de données interne persistante ---
+function idbOpen(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('IndexedDB indisponible'));if(idbDb)return res(idbDb);const rq=indexedDB.open('autocsc-db',1);rq.onupgradeneeded=()=>{const db=rq.result;if(!db.objectStoreNames.contains('kv'))db.createObjectStore('kv')};rq.onsuccess=()=>{idbDb=rq.result;res(idbDb)};rq.onerror=()=>rej(rq.error)})}
+function idbSet(k,v){return idbOpen().then(db=>new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error)}))}
+function idbGet(k){return idbOpen().then(db=>new Promise((res,rej)=>{const rq=db.transaction('kv','readonly').objectStore('kv').get(k);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error)}))}
+async function persistAll(){safeStorage.set('autocsc_ref',refItems);safeStorage.set('autocsc_posts',posts);safeStorage.set('autocsc_meta',syncMeta);safeStorage.set('autocsc_version',{version:CCTB_OFFICIAL_DB.version,date:CCTB_OFFICIAL_DB.date,label:CCTB_OFFICIAL_DB.label});try{await idbSet('referentiel',refItems);await idbSet('postes',posts);await idbSet('meta',syncMeta);await idbSet('version',{version:CCTB_OFFICIAL_DB.version,date:CCTB_OFFICIAL_DB.date,label:CCTB_OFFICIAL_DB.label})}catch(e){console.warn('IndexedDB indisponible, copie locale conservée',e)}renderSyncStats()}
+async function initInternalDB(){try{const r=await idbGet('referentiel');const p=await idbGet('postes');const m=await idbGet('meta');const v=await idbGet('version');let seeded=false;if(Array.isArray(r)&&r.length){refItems=r;seeded=true}if(Array.isArray(p)){posts=p;seeded=true}if(m&&typeof m==='object'&&Array.isArray(m.journal)){syncMeta=m}if(v&&v.version){applyVersionMeta(v);seeded=true}if(!seeded){await persistAll()}else{safeStorage.set('autocsc_ref',refItems);safeStorage.set('autocsc_posts',posts)}}catch(e){console.warn('Banque interne IndexedDB non accessible, stockage local utilisé',e)}refreshVersionUI();renderPosts();renderSync()}
+// --- Flux de mise à jour ---
+function validateManifest(j){if(!j||typeof j!=='object')throw new Error('Manifeste illisible');const version=String(j.version||'').trim();const items=Array.isArray(j.items)?j.items.filter(x=>x&&(x.title||x.code)).map(x=>({code:String(x.code||''),tome:String(x.tome||''),title:String(x.title||''),source:'officiel'})):[];if(!version||!items.length)throw new Error('Manifeste incomplet : version ou items manquants');return{version,date:String(j.date||''),label:j.label||('CCTB v'+version+(j.date?' ('+j.date+')':'')),items}}
+async function fetchWithTimeout(url,timeoutMs,asJson){const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),timeoutMs||8000);try{const r=await fetch(url,{cache:'no-store',signal:ctrl.signal});if(!r.ok)throw new Error('HTTP '+r.status);return asJson?await r.json():await r.text()}finally{clearTimeout(t)}}
+function applyRemoteManifest(m){const custom=(refItems||[]).filter(x=>x.source==='perso'||x.source==='neuf');const merged=[...m.items];custom.forEach(c=>{if(!merged.some(x=>x.code===c.code&&x.title===c.title))merged.push(c)});refItems=merged;CCTB_OFFICIAL_DB.version=m.version;if(m.date)CCTB_OFFICIAL_DB.date=m.date;CCTB_OFFICIAL_DB.label=m.label;pendingManifest=null;const b=document.getElementById('updateBanner');if(b)b.classList.remove('on');logSync('Mise à jour automatique appliquée : '+m.label+' ('+m.items.length+' postes officiels, '+custom.length+' poste(s) personnalisé(s) conservé(s))');setSyncStatus('À jour — '+m.label,'ok');persistAll();refreshVersionUI();renderPosts();renderSync();toast('✅ Référentiel mis à jour automatiquement : '+m.label)}
+function applyPendingUpdate(){if(pendingManifest){const m=pendingManifest;syncMeta.lastResult='Mise à jour appliquée : '+m.label;applyRemoteManifest(m)}}
+async function checkForUpdates(opts){opts=opts||{};if(checkingUpdate)return;checkingUpdate=true;setSyncStatus('Vérification automatique en cours…','wait');const url=(syncMeta.sourceUrl||'').trim()||'cctb-manifest.json';let manifest=null;
+// Couche Android : l'APK injecte le contenu de cctb-manifest.json dans
+// window.__ANDROID_MANIFEST_JSON (et l'intercepte aussi pour fetch),
+// car fetch() sur file:///android_asset/ est bloque par la WebView.
+// En contexte file://, attendre brievement l'injection avant de conclure.
+if(window.__ANDROID_MANIFEST_JSON){try{manifest=validateManifest(JSON.parse(window.__ANDROID_MANIFEST_JSON))}catch(e){console.warn('Manifeste Android injecté illisible',e)}}
+if(!manifest&&location.protocol==='file:'&&!window.__ANDROID_MANIFEST_READY){for(let i=0;i<12&&!window.__ANDROID_MANIFEST_JSON;i++){await new Promise(r=>setTimeout(r,100))}if(window.__ANDROID_MANIFEST_JSON){try{manifest=validateManifest(JSON.parse(window.__ANDROID_MANIFEST_JSON))}catch(e){console.warn('Manifeste Android injecté illisible',e)}}}
+if(!manifest){try{manifest=validateManifest(await fetchWithTimeout(url,8000,true))}catch(e){console.warn('Flux de mise à jour inaccessible :',url,e)}}
+syncMeta.lastCheck=new Date().toISOString();
+if(manifest){syncMeta.lastRemoteVersion=manifest.version;syncMeta.lastRemoteDate=manifest.date||null;const cmp=compareVersions(manifest.version,CCTB_OFFICIAL_DB.version);
+if(cmp>0){if(syncMeta.autoApply!==false){syncMeta.lastResult='Nouvelle version détectée et appliquée automatiquement : '+manifest.label;applyRemoteManifest(manifest)}else{pendingManifest=manifest;syncMeta.lastResult='Nouvelle version disponible : '+manifest.label+' (application automatique désactivée dans les réglages)';const b=document.getElementById('updateBanner');const bt=document.getElementById('updateBannerText');if(bt)bt.textContent='Nouvelle version disponible : '+manifest.label+'.';if(b)b.classList.add('on');setSyncStatus('Mise à jour disponible : v'+manifest.version,'warn');logSync('Nouvelle version détectée : '+manifest.label+' — en attente (application automatique désactivée)')}}
+else{syncMeta.lastResult='Référentiel à jour ('+CCTB_OFFICIAL_DB.label+')';setSyncStatus('À jour — '+CCTB_OFFICIAL_DB.label,'ok');logSync('Vérification automatique : référentiel déjà à jour ('+CCTB_OFFICIAL_DB.label+')')}}
+else{if(navigator.onLine===false){syncMeta.lastResult='Téléphone hors ligne — banque de données interne utilisée : '+CCTB_OFFICIAL_DB.label;setSyncStatus('Hors ligne — banque interne : '+CCTB_OFFICIAL_DB.label,'off');logSync('Téléphone hors ligne — version interne conservée : '+CCTB_OFFICIAL_DB.label)}else{syncMeta.lastResult='Flux de mise à jour inaccessible — banque de données interne utilisée : '+CCTB_OFFICIAL_DB.label+' (aucune nouvelle version détectée)';setSyncStatus('Vérification impossible — banque interne : '+CCTB_OFFICIAL_DB.label,'off');logSync('Flux de mise à jour inaccessible — version interne conservée : '+CCTB_OFFICIAL_DB.label)}}
+await persistAll();renderSync();checkingUpdate=false}
+// --- Réglages, sauvegarde, réinitialisation ---
+function saveSyncSettings(){syncMeta.sourceUrl=document.getElementById('manifestUrl').value.trim();syncMeta.autoCheck=document.getElementById('autoCheckToggle').checked;syncMeta.autoApply=document.getElementById('autoApplyToggle').checked;persistAll();toast('Réglages de mise à jour enregistrés');if(syncMeta.autoCheck)checkForUpdates({auto:true})}
+function exportBackup(){download('autocsc-sauvegarde.json',JSON.stringify({app:'Autocsc — Studio CCTB',exportedAt:new Date().toISOString(),version:{version:CCTB_OFFICIAL_DB.version,date:CCTB_OFFICIAL_DB.date,label:CCTB_OFFICIAL_DB.label},refItems:refItems,posts:posts},null,2),'application/json');toast('Sauvegarde exportée (sans la clé Gemini)')}
+async function importBackupFile(f){try{const j=JSON.parse(await f.text());if(!Array.isArray(j.refItems)||!Array.isArray(j.posts))throw new Error('Sauvegarde incomplète');refItems=j.refItems;posts=j.posts;if(j.version)applyVersionMeta(j.version);await persistAll();refreshVersionUI();renderPosts();renderSync();toast('Sauvegarde restaurée dans la banque interne')}catch(e){toast('Erreur restauration : '+e.message)}}
+function downloadManifestTemplate(){const items=(refItems||[]).filter(x=>x.source==='officiel').map(x=>({code:x.code,tome:x.tome,title:x.title}));download('cctb-manifest-modele.json',JSON.stringify({version:CCTB_OFFICIAL_DB.version,date:CCTB_OFFICIAL_DB.date,label:CCTB_OFFICIAL_DB.label,items:items},null,2),'application/json')}
+function resetOfficialRef(){if(!confirm('Réinitialiser le référentiel avec la version officielle intégrée à cette copie de l\u2019application ('+BUILTIN_SNAPSHOT.label+') ? Vos postes personnalisés sont conservés, vos postes enregistrés aussi.'))return;const custom=(refItems||[]).filter(x=>x.source==='perso'||x.source==='neuf');refItems=BUILTIN_SNAPSHOT.items.map(r=>({...r,source:'officiel'})).concat(custom);CCTB_OFFICIAL_DB.version=BUILTIN_SNAPSHOT.version;CCTB_OFFICIAL_DB.date=BUILTIN_SNAPSHOT.date;CCTB_OFFICIAL_DB.label=BUILTIN_SNAPSHOT.label;logSync('Référentiel réinitialisé sur la version intégrée : '+BUILTIN_SNAPSHOT.label);persistAll();refreshVersionUI();renderPosts();renderSync();toast('Référentiel réinitialisé : '+BUILTIN_SNAPSHOT.label)}
+// --- Démarrage : banque interne d'abord, puis vérification automatique ---
+refreshVersionUI();renderSync();
+initInternalDB().then(()=>{renderSync();if(syncMeta.autoCheck!==false){setTimeout(()=>checkForUpdates({auto:true}),700)}});
+window.addEventListener('online',()=>{if(syncMeta.autoCheck!==false)checkForUpdates({auto:true})});
+window.addEventListener('android-manifest-ready',()=>{if(syncMeta.autoCheck!==false&&!checkingUpdate)checkForUpdates({auto:true})});
+
+</script>
+</body></html>
